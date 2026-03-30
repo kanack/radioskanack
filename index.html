@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webradios - Nopity</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin: 0;
+            flex: 1;
+        }
+        .logo {
+            margin-left: 20px;
+            width: 120px;  /* Taille augmentée */
+            height: 120px; /* Taille augmentée */
+            border-radius: 5px;
+        }
+        .radio {
+            margin-bottom: 40px;
+            border: 1px solid #444;
+            padding: 20px;
+            border-radius: 5px;
+            background-color: #111;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .radio h2 {
+            margin-top: 0;
+            color: #fff;
+            font-size: 1.5em;
+            text-align: center;
+        }
+        audio {
+            width: 100%;
+            background-color: #333;
+            margin-top: 10px;
+        }
+        .metadata {
+            font-style: italic;
+            margin-top: 15px;
+            color: #ccc;
+            text-align: center;
+        }
+        .error {
+            color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Les radios pirates de Kanack</h1>
+        <!-- Logo plus grand -->
+        <img src="logo-kanack.jpg" alt="Logo Kanack" class="logo">
+    </div>
+
+    <!-- Radio Nopity -->
+    <div class="radio">
+        <h2>Radio Nopity</h2>
+        <audio controls>
+            <source src="http://nopity.ovh/radio" type="audio/mpeg">
+        </audio>
+        <div class="metadata" id="metadata1">Chargement des métadonnées...</div>
+    </div>
+
+    <!-- Radio 90 -->
+    <div class="radio">
+        <h2>Radio 90</h2>
+        <audio controls>
+            <source src="http://nopity.ovh/radio90" type="audio/mpeg">
+        </audio>
+        <div class="metadata" id="metadata2">Chargement des métadonnées...</div>
+    </div>
+
+    <!-- Radio Fiesta -->
+    <div class="radio">
+        <h2>Radio Fiesta</h2>
+        <audio controls>
+            <source src="http://nopity.ovh/radiofiesta" type="audio/mpeg">
+        </audio>
+        <div class="metadata" id="metadata3">Chargement des métadonnées...</div>
+    </div>
+
+    <script>
+        async function fetchAndDisplayMetadata() {
+            try {
+                const response = await fetch("http://nopity.ovh:8000/status-json.xsl");
+                if (!response.ok) throw new Error(`Erreur HTTP : ${response.status}`);
+                const data = await response.json();
+                const radios = [
+                    { serverName: "nopity radio", metadataElementId: "metadata1" },
+                    { serverName: "nopity radio 90", metadataElementId: "metadata2" },
+                    { serverName: "nopity", metadataElementId: "metadata3" }
+                ];
+                radios.forEach(radio => {
+                    const source = data.icestats.source.find(s => s.server_name === radio.serverName);
+                    const metadataElement = document.getElementById(radio.metadataElementId);
+                    if (source) {
+                        metadataElement.textContent = source.title ? `En cours : ${source.title}` : "Aucun titre disponible";
+                        metadataElement.className = "metadata";
+                    } else {
+                        metadataElement.textContent = "Source introuvable";
+                        metadataElement.className = "metadata error";
+                    }
+                });
+            } catch (error) {
+                console.error(error);
+                document.getElementById("metadata1").textContent = "Erreur de chargement";
+                document.getElementById("metadata2").textContent = "Erreur de chargement";
+                document.getElementById("metadata3").textContent = "Erreur de chargement";
+            }
+        }
+        setInterval(fetchAndDisplayMetadata, 10000);
+        fetchAndDisplayMetadata();
+    </script>
+</body>
+</html>
